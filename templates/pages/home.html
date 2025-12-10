@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Trang chủ | Hệ thống thư viện{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 hero-content">
+                <h1 class="display-3 fw-bold mb-4">THƯ VIỆN ĐẠI HỌC</h1>
+                <p class="lead mb-4" style="font-size: 1.5rem;">Sharing knowledge - Nurturing the future</p>
+                <p class="mb-4">Hệ thống quản lý thư viện hiện đại, hỗ trợ tra cứu sách, quản lý mượn trả và các dịch vụ thư viện trực tuyến.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'book_list' %}" class="btn btn-light btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>Tra cứu sách
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>Đăng ký thành viên
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Dịch vụ thư viện</h2>
+            <p class="text-muted">Các dịch vụ chính của thư viện</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="service-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+                <h4 class="fw-bold mb-3">Sách in</h4>
+                <p class="text-muted">Thư viện với hàng nghìn đầu sách đa dạng về các lĩnh vực: khoa học, văn học, công nghệ, kinh tế và nhiều thể loại khác.</p>
+                <a href="{% url 'book_list' %}" class="btn btn-outline-primary">Xem danh sách</a>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="service-icon">
+                    <i class="bi bi-tablet"></i>
+                </div>
+                <h4 class="fw-bold mb-3">E-Book</h4>
+                <p class="text-muted">Truy cập hàng nghìn sách điện tử, tài liệu số và tạp chí khoa học trực tuyến mọi lúc, mọi nơi.</p>
+                <a href="#" class="btn btn-outline-primary">Truy cập</a>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="service-icon">
+                    <i class="bi bi-clock"></i>
+                </div>
+                <h4 class="fw-bold mb-3">Đặt phòng</h4>
+                <p class="text-muted">Đặt trước phòng học nhóm, phòng thảo luận và không gian học tập tại thư viện một cách dễ dàng.</p>
+                <a href="#" class="btn btn-outline-primary">Đặt ngay</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Access Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3">
+                            <i class="bi bi-book text-primary me-2"></i>Tra cứu sách
+                        </h5>
+                        <p class="card-text text-muted mb-4">
+                            Tìm kiếm sách theo tên, tác giả, ISBN hoặc thể loại. Xem thông tin chi tiết và tình trạng sách.
+                        </p>
+                        <a href="{% url 'book_list' %}" class="btn btn-primary">
+                            <i class="bi bi-search me-2"></i>Tìm kiếm ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body p-4">
+                        <h5 class="card-title fw-bold mb-3">
+                            <i class="bi bi-person-circle text-primary me-2"></i>Tài khoản
+                        </h5>
+                        <p class="card-text text-muted mb-4">
+                            {% if user.is_authenticated %}
+                                Quản lý thông tin cá nhân, xem lịch sử mượn trả sách và các dịch vụ khác.
+                            {% else %}
+                                Đăng ký tài khoản để sử dụng đầy đủ các dịch vụ của thư viện.
+                            {% endif %}
+                        </p>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'profile' %}" class="btn btn-primary">
+                                <i class="bi bi-person-circle me-2"></i>Vào trang cá nhân
+                            </a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-primary">
+                                <i class="bi bi-person-plus me-2"></i>Đăng ký ngay
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="p-4">
+                    <h2 class="fw-bold text-primary mb-2">15+</h2>
+                    <p class="text-muted mb-0">Đầu sách</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="p-4">
+                    <h2 class="fw-bold text-primary mb-2">100+</h2>
+                    <p class="text-muted mb-0">Thành viên</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4 mb-md-0">
+                <div class="p-4">
+                    <h2 class="fw-bold text-primary mb-2">24/7</h2>
+                    <p class="text-muted mb-0">Hỗ trợ trực tuyến</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4">
+                    <h2 class="fw-bold text-primary mb-2">10+</h2>
+                    <p class="text-muted mb-0">Thể loại sách</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

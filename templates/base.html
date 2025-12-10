@@ -1,0 +1,221 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Hệ thống thư viện{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --neu-blue: #003366;
+            --neu-light-blue: #0066cc;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-top {
+            background: var(--neu-blue) !important;
+            padding: 0.5rem 0;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+        }
+        .navbar-main {
+            background: #fff !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-main .nav-link {
+            color: var(--neu-blue) !important;
+            font-weight: 500;
+            padding: 1rem 1.5rem !important;
+            transition: all 0.3s ease;
+        }
+        .navbar-main .nav-link:hover {
+            background: #f0f0f0;
+            color: var(--neu-light-blue) !important;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .card {
+            border-radius: 12px;
+            transition: transform 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .btn {
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .form-control:focus {
+            border-color: var(--neu-light-blue);
+            box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1920') center/cover;
+            opacity: 0.2;
+            z-index: 0;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        .service-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 3rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="bg-light">
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark navbar-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}">
+            <i class="bi bi-book-fill me-2"></i>THƯ VIỆN ĐẠI HỌC
+        </a>
+        <div class="ms-auto d-flex align-items-center">
+            {% if user.is_authenticated %}
+                <span class="text-white me-3">
+                    <i class="bi bi-person-circle me-1"></i>{{ user.get_full_name|default:user.username }}
+                </span>
+                <a class="btn btn-outline-light btn-sm me-2" href="{% url 'logout' %}">
+                    <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                </a>
+            {% else %}
+                <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Main Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-light navbar-main">
+    <div class="container">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">TRANG CHỦ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'book_list' %}">TRA CỨU SÁCH</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">GIỚI THIỆU</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'room_reservation' %}">ĐẶT PHÒNG</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">BẢN TIN</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">HƯỚNG DẪN</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center">
+                <a href="{% url 'book_list' %}" class="btn btn-primary me-2">
+                    <i class="bi bi-search me-1"></i>Tìm kiếm
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-circle me-1"></i>Tài khoản
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-2 shadow-sm" role="alert">
+            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer class="bg-dark text-white py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="fw-bold mb-3">THƯ VIỆN ĐẠI HỌC</h5>
+                <p class="text-muted">
+                    Hệ thống quản lý thư viện hiện đại, phục vụ nhu cầu học tập và nghiên cứu.
+                </p>
+            </div>
+            <div class="col-md-4 mb-4 mb-md-0">
+                <h5 class="fw-bold mb-3">Liên kết nhanh</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'book_list' %}" class="text-muted text-decoration-none">Tra cứu sách</a></li>
+                    <li><a href="{% url 'home' %}" class="text-muted text-decoration-none">Trang chủ</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Giới thiệu</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Hướng dẫn</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5 class="fw-bold mb-3">Liên hệ</h5>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-envelope me-2"></i>Email: library@university.edu.vn
+                </p>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-telephone me-2"></i>Điện thoại: (024) 1234 5678
+                </p>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-geo-alt me-2"></i>Địa chỉ: 123 Đường ABC, Quận XYZ
+                </p>
+            </div>
+        </div>
+        <hr class="my-4 bg-light">
+        <div class="text-center text-muted">
+            <p class="mb-0">&copy; 2025 Hệ thống quản lý thư viện. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
+

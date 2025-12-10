@@ -1,0 +1,26 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+{{ block.super }}
+
+<div class="module">
+    <table>
+        <caption>
+            <a href="{% url 'admin_dashboard' %}" class="section" style="text-decoration: none;">
+                📊 Dashboard - Giám sát hệ thống
+            </a>
+        </caption>
+        <tr>
+            <th scope="row">
+                <a href="{% url 'admin_dashboard' %}">Xem dashboard thống kê</a>
+            </th>
+            <td>
+                <a href="{% url 'admin_dashboard' %}" class="button">Truy cập</a>
+            </td>
+        </tr>
+    </table>
+</div>
+
+{% endblock %}
+

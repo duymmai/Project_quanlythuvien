@@ -1,0 +1,520 @@
+{% extends "base.html" %}
+{% load static %}
+{% load room_filters %}
+
+{% block title %}Đặt phòng | Hệ thống thư viện{% endblock %}
+
+{% block extra_css %}
+<style>
+    .room-booking-container {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    
+    .date-selector {
+        background: #fff;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .date-selector .date-display {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .stats-container {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .stat-box {
+        background: #fff;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        min-width: 150px;
+    }
+    
+    .stat-box .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-box .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    
+    .stat-box.booked .stat-value {
+        color: #dc3545;
+    }
+    
+    .stat-box.available .stat-value {
+        color: #28a745;
+    }
+    
+    .stat-box.selected .stat-value {
+        color: #ffc107;
+    }
+    
+    .legend-container {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .legend-color {
+        width: 24px;
+        height: 24px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .legend-color.busy {
+        background: #f44336;
+    }
+    
+    .legend-color.available {
+        background: #4caf50;
+    }
+    
+    .legend-color.selected {
+        background: #ffeb3b;
+        border: 2px solid #ff9800;
+    }
+    
+    .room-grid-wrapper {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        overflow-x: auto;
+        padding: 10px;
+    }
+    
+    .room-grid {
+        display: grid;
+        grid-template-columns: 140px repeat({{ time_slots|length }}, minmax(90px, 1fr));
+        gap: 3px;
+        background: #dee2e6;
+        padding: 3px;
+        min-width: fit-content;
+        width: 100%;
+    }
+    
+    .grid-header {
+        background: #f8f9fa;
+        padding: 12px;
+        text-align: center;
+        font-weight: 600;
+        border-right: 2px solid #dee2e6;
+        position: sticky;
+        left: 0;
+        z-index: 10;
+        background: #f8f9fa;
+    }
+    
+    .time-header {
+        background: #f8f9fa;
+        padding: 12px 8px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-bottom: 2px solid #dee2e6;
+    }
+    
+    .room-name-cell {
+        background: #fff;
+        padding: 12px 10px;
+        font-weight: 600;
+        border-right: 2px solid #dee2e6;
+        position: sticky;
+        left: 0;
+        z-index: 5;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    
+    .room-name-cell .room-name-text {
+        flex: 1;
+    }
+    
+    .room-name-cell .info-icon {
+        color: #0d6efd;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+    
+    .time-slot {
+        min-height: 70px;
+        min-width: 90px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        border: 1px solid #ccc;
+        display: block;
+        box-sizing: border-box;
+    }
+    
+    /* Màu xanh lá - Đang trống (giống NEU) */
+    .time-slot.available {
+        background-color: #4caf50 !important;
+        background: #4caf50 !important;
+        border-color: #388e3c !important;
+    }
+    
+    /* Màu đỏ - Phòng bận (giống NEU) */
+    .time-slot.booked {
+        background-color: #f44336 !important;
+        background: #f44336 !important;
+        border-color: #d32f2f !important;
+        cursor: not-allowed;
+        opacity: 0.9;
+    }
+    
+    /* Màu vàng - Đang chọn (giống NEU) */
+    .time-slot.selected {
+        background-color: #ffeb3b !important;
+        background: #ffeb3b !important;
+        border-color: #ff9800 !important;
+        border-width: 3px !important;
+        box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.4);
+    }
+    
+    .time-slot:hover:not(.booked):not(.selected) {
+        opacity: 0.85;
+        transform: scale(1.05);
+        z-index: 10;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    /* Đảm bảo màu luôn hiển thị - override mọi style khác */
+    .time-slot.available,
+    .time-slot.booked,
+    .time-slot.selected {
+        background-image: none !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+    }
+    
+    /* Force màu không bị override */
+    .room-grid .time-slot.available {
+        background: #4caf50 !important;
+        background-color: #4caf50 !important;
+    }
+    
+    .room-grid .time-slot.booked {
+        background: #f44336 !important;
+        background-color: #f44336 !important;
+    }
+    
+    .room-grid .time-slot.selected {
+        background: #ffeb3b !important;
+        background-color: #ffeb3b !important;
+    }
+    
+    .booking-btn-container {
+        margin-top: 2rem;
+        text-align: center;
+    }
+    
+    .booking-btn {
+        background: #000;
+        color: #fff;
+        border: none;
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 200px;
+    }
+    
+    .booking-btn:hover {
+        background: #333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .booking-btn:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .login-warning {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        color: #856404;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+    
+    .login-warning .warning-icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .room-grid {
+            grid-template-columns: 120px repeat({{ time_slots|length }}, 70px);
+        }
+        
+        .stats-container {
+            flex-direction: column;
+        }
+        
+        .stat-box {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-booking-container py-4">
+    <div class="container-fluid px-3 px-md-4">
+        <!-- Title -->
+        <h2 class="fw-bold mb-4">
+            <i class="bi bi-calendar-check text-primary me-2"></i>Đặt phòng
+        </h2>
+
+        <!-- Date Selector -->
+        <div class="date-selector">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <label class="form-label fw-semibold me-3 mb-0">Chọn ngày:</label>
+                    <div class="btn-group" role="group">
+                        <a href="?date={{ prev_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                        <input type="date" 
+                               class="form-control" 
+                               id="datePicker"
+                               value="{{ selected_date|date:'Y-m-d' }}"
+                               style="max-width: 180px; display: inline-block;">
+                        <a href="?date={{ next_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                        <a href="?date={{ today|date:'Y-m-d' }}" class="btn btn-outline-primary ms-2">
+                            HÔM NAY
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="date-display">
+                        {% if selected_date == today %}
+                            HÔM NAY
+                        {% else %}
+                            {{ selected_date|date:"l, d/m/Y"|upper }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-container">
+            <div class="stat-box booked">
+                <div class="stat-label">Phòng bận</div>
+                <div class="stat-value" id="statBooked">{{ stats.booked_count }}</div>
+            </div>
+            <div class="stat-box available">
+                <div class="stat-label">Đang trống</div>
+                <div class="stat-value" id="statAvailable">{{ stats.available_count }}</div>
+            </div>
+            <div class="stat-box selected">
+                <div class="stat-label">Đang chọn</div>
+                <div class="stat-value" id="statSelected">{{ stats.selected_count }}</div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-container">
+            <div class="legend-item">
+                <div class="legend-color busy"></div>
+                <span>Phòng bận</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color available"></div>
+                <span>Đang trống</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color selected"></div>
+                <span>Đang chọn</span>
+            </div>
+        </div>
+
+        <!-- Room Grid -->
+        <div class="room-grid-wrapper">
+            <div class="room-grid">
+                <!-- Header row -->
+                <div class="grid-header">Phòng / Giờ</div>
+                {% for time_slot in time_slots %}
+                <div class="time-header">{{ time_slot|time:"H:i" }}</div>
+                {% endfor %}
+                
+                <!-- Room rows -->
+                {% for room in rooms %}
+                <div class="room-name-cell">
+                    <span class="room-name-text">{{ room.name }}</span>
+                    <i class="bi bi-info-circle info-icon" 
+                       data-bs-toggle="tooltip" 
+                       data-bs-placement="right"
+                       title="Sức chứa: {{ room.capacity }} người&#10;{{ room.equipment|default:'Không có thiết bị' }}"></i>
+                </div>
+                {% for time_slot in time_slots %}
+                    {% with time_str=time_slot|time:"H:i" %}
+                        {% get_booking availability_grid room.id time_str as booking %}
+                        {% if booking %}
+                            <div class="time-slot booked" title="Đã được đặt bởi {{ booking.user.get_full_name|default:booking.user.username }}"></div>
+                        {% elif room.id == selected_room_id and time_str == selected_time %}
+                            <div class="time-slot selected" 
+                                 data-room="{{ room.id }}" 
+                                 data-time="{{ time_str }}"
+                                 onclick="selectSlot({{ room.id }}, '{{ time_str }}', '{{ room.name }}')"
+                                 title="Đang chọn"></div>
+                        {% else %}
+                            <div class="time-slot available" 
+                                 data-room="{{ room.id }}" 
+                                 data-time="{{ time_str }}"
+                                 onclick="selectSlot({{ room.id }}, '{{ time_str }}', '{{ room.name }}')"
+                                 title="Click để chọn"></div>
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Booking Button -->
+        {% if user.is_authenticated %}
+        <div class="booking-btn-container">
+            <form method="post" action="{% url 'book_room' %}" id="bookingForm" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" name="room_id" id="form_room_id">
+                <input type="hidden" name="booking_date" value="{{ selected_date|date:'Y-m-d' }}">
+                <input type="hidden" name="start_time" id="form_start_time">
+                <input type="hidden" name="purpose" id="form_purpose" value="Học nhóm">
+            </form>
+            <button type="button" class="booking-btn" id="bookingBtn" disabled onclick="submitBooking()">
+                ĐẶT PHÒNG
+            </button>
+        </div>
+        {% else %}
+        <div class="login-warning">
+            <div class="warning-icon">▲</div>
+            <div>Vui lòng <a href="{% url 'login' %}" class="fw-bold">đăng nhập</a> để đặt phòng.</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedRoomId = null;
+    let selectedTime = null;
+    let selectedRoomName = null;
+    
+    function selectSlot(roomId, time, roomName) {
+        {% if not user.is_authenticated %}
+            alert('Vui lòng đăng nhập để đặt phòng.');
+            window.location.href = '{% url "login" %}';
+            return;
+        {% endif %}
+        
+        // Xóa selection cũ
+        document.querySelectorAll('.time-slot.selected').forEach(el => {
+            if (!el.classList.contains('booked')) {
+                el.classList.remove('selected');
+                el.classList.add('available');
+            }
+        });
+        
+        // Thêm selection mới
+        const slot = document.querySelector(`[data-room="${roomId}"][data-time="${time}"]`);
+        if (slot && slot.classList.contains('available')) {
+            slot.classList.remove('available');
+            slot.classList.add('selected');
+            
+            selectedRoomId = roomId;
+            selectedTime = time;
+            selectedRoomName = roomName;
+            
+            // Cập nhật form
+            document.getElementById('form_room_id').value = roomId;
+            document.getElementById('form_start_time').value = time;
+            document.getElementById('bookingForm').style.display = 'block';
+            
+            // Enable button
+            document.getElementById('bookingBtn').disabled = false;
+            
+            // Update stats
+            updateStats();
+        }
+    }
+    
+    function updateStats() {
+        const booked = document.querySelectorAll('.time-slot.booked').length;
+        const selected = document.querySelectorAll('.time-slot.selected').length;
+        const available = document.querySelectorAll('.time-slot.available').length;
+        
+        document.getElementById('statBooked').textContent = booked;
+        document.getElementById('statAvailable').textContent = available;
+        document.getElementById('statSelected').textContent = selected;
+    }
+    
+    function submitBooking() {
+        if (!selectedRoomId || !selectedTime) {
+            alert('Vui lòng chọn phòng và giờ trước khi đặt.');
+            return;
+        }
+        
+        if (confirm(`Xác nhận đặt ${selectedRoomName} vào lúc ${selectedTime}?`)) {
+            document.getElementById('bookingForm').submit();
+        }
+    }
+    
+    // Đợi DOM và Bootstrap load xong
+    document.addEventListener('DOMContentLoaded', function() {
+        // Date picker
+        const datePicker = document.getElementById('datePicker');
+        if (datePicker) {
+            datePicker.addEventListener('change', function() {
+                window.location.href = `?date=${this.value}`;
+            });
+        }
+        
+        // Initialize tooltips - Bootstrap đã được load ở base.html
+        if (typeof bootstrap !== 'undefined') {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+        
+        // Initial stats update
+        updateStats();
+    });
+</script>
+{% endblock %}
+

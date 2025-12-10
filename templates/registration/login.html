@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập | Hệ thống thư viện{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center min-vh-50 align-items-center py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="h3 mb-2 fw-bold text-primary">Đăng nhập</h2>
+                    <p class="text-muted">Chào mừng bạn trở lại</p>
+                </div>
+                
+                {% if form.errors %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>Lỗi đăng nhập!</strong> Vui lòng kiểm tra lại thông tin.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                            Tên đăng nhập
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg {% if form.username.errors %}is-invalid{% endif %}" 
+                               id="{{ form.username.id_for_label }}" 
+                               name="{{ form.username.name }}" 
+                               value="{{ form.username.value|default:'' }}"
+                               placeholder="Nhập tên đăng nhập"
+                               required>
+                        {% if form.username.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.username.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
+                            Mật khẩu
+                        </label>
+                        <input type="password" 
+                               class="form-control form-control-lg {% if form.password.errors %}is-invalid{% endif %}" 
+                               id="{{ form.password.id_for_label }}" 
+                               name="{{ form.password.name }}"
+                               placeholder="Nhập mật khẩu"
+                               required>
+                        {% if form.password.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.password.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <button class="btn btn-primary btn-lg w-100 mb-3 fw-semibold" type="submit">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
+                    </button>
+                </form>
+                
+                <div class="text-center mb-3">
+                    <a href="{% url 'password_reset' %}" class="text-decoration-none">Quên mật khẩu?</a>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-0 text-muted">Chưa có tài khoản?</p>
+                    <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg w-100 mt-2">
+                        Đăng ký ngay
+                    </a>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a href="{% url 'home' %}" class="text-decoration-none text-muted">
+                        <small>← Quay lại trang chủ</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

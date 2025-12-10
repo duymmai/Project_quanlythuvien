@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ cá nhân{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-gradient rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-person-fill text-white" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h3 class="h4 mb-2 fw-bold text-primary">Thông tin cá nhân</h3>
+                    <p class="text-muted">Quản lý thông tin tài khoản của bạn</p>
+                </div>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <i class="bi bi-person-badge text-primary me-3" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <small class="text-muted d-block">Tên đăng nhập</small>
+                                <strong>{{ user.username }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <i class="bi bi-envelope text-primary me-3" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <small class="text-muted d-block">Email</small>
+                                <strong>{{ user.email|default:"Chưa cập nhật" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <i class="bi bi-person text-primary me-3" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <small class="text-muted d-block">Họ và tên</small>
+                                <strong>{{ user.first_name }} {{ user.last_name|default:"Chưa cập nhật" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <i class="bi bi-calendar text-primary me-3" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <small class="text-muted d-block">Ngày tham gia</small>
+                                <strong>{{ user.date_joined|date:"d/m/Y" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 mt-4">
+                    <a class="btn btn-primary btn-lg flex-fill" href="{% url 'profile_edit' %}">
+                        <i class="bi bi-pencil-square me-2"></i>Chỉnh sửa thông tin
+                    </a>
+                    <a class="btn btn-outline-primary btn-lg flex-fill" href="{% url 'password_change' %}">
+                        <i class="bi bi-key me-2"></i>Đổi mật khẩu
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
